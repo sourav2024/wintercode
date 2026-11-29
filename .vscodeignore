@@ -1,0 +1,16 @@
+# Only dist/, themes/, media/ and the docs ship in the VSIX.
+src/**
+scripts/**
+tests/**
+out/**
+node_modules/**
+.vscode/**
+.vscode-test/**
+.github/**
+.gitignore
+esbuild.mjs
+tsconfig.json
+**/*.map
+**/*.ts
+media/icons/icon.svg
+*.vsix

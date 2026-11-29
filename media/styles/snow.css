@@ -1,0 +1,263 @@
+/* WinterCode snow scene. Colours come from CSS variables set by the webview
+   script from the active winter palette. Only transform/opacity are animated
+   so the browser can composite without repainting. */
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+.scene {
+  --sky-top: #070d18;
+  --sky-mid: #0d1a2e;
+  --sky-bottom: #1a2c47;
+  --stars: #dce9ff;
+  --moon: #eef5ff;
+  --mountain-far: #22385a;
+  --mountain-near: #101d33;
+  --mountain-snow: #c9dcf2;
+  --aurora-1: #3fd6c5;
+  --aurora-2: #6f8dff;
+  --aurora-3: #b57dff;
+  --cabin-light: #ffc779;
+
+  position: relative;
+  width: 100%;
+  height: 100vh;
+  overflow: hidden;
+  isolation: isolate;
+  user-select: none;
+}
+
+.sky,
+.stars,
+.aurora,
+.moon,
+.mountains,
+#snow {
+  position: absolute;
+  pointer-events: none;
+}
+
+.sky {
+  inset: 0;
+  background: linear-gradient(to bottom, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+}
+
+.stars {
+  inset: 0 0 45% 0;
+  opacity: 0.75;
+  background-image:
+    radial-gradient(1px 1px at 12% 18%, var(--stars), transparent 70%),
+    radial-gradient(1px 1px at 34% 8%, var(--stars), transparent 70%),
+    radial-gradient(1.5px 1.5px at 58% 26%, var(--stars), transparent 70%),
+    radial-gradient(1px 1px at 76% 12%, var(--stars), transparent 70%),
+    radial-gradient(1px 1px at 90% 34%, var(--stars), transparent 70%),
+    radial-gradient(1px 1px at 22% 44%, var(--stars), transparent 70%),
+    radial-gradient(1.5px 1.5px at 66% 52%, var(--stars), transparent 70%),
+    radial-gradient(1px 1px at 46% 62%, var(--stars), transparent 70%);
+  background-size: 240px 200px;
+}
+
+.aurora {
+  top: 2%;
+  left: -25%;
+  width: 150%;
+  height: 48%;
+  opacity: 0.5;
+}
+
+.aurora .band {
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+  animation: drift 26s ease-in-out infinite alternate;
+  animation-play-state: paused;
+}
+
+.aurora .b1 {
+  background: radial-gradient(ellipse 38% 26% at 30% 42%, var(--aurora-1), transparent 70%);
+}
+
+.aurora .b2 {
+  background: radial-gradient(ellipse 42% 22% at 58% 34%, var(--aurora-2), transparent 70%);
+  animation-duration: 34s;
+  animation-delay: -9s;
+}
+
+.aurora .b3 {
+  background: radial-gradient(ellipse 30% 20% at 78% 48%, var(--aurora-3), transparent 70%);
+  animation-duration: 41s;
+  animation-delay: -17s;
+}
+
+.scene.animating:not(.static-aurora) .aurora .band {
+  animation-play-state: running;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(-4%, 0, 0) scale(1, 1);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translate3d(3%, 3%, 0) scale(1.12, 0.86);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(7%, -2%, 0) scale(0.94, 1.1);
+    opacity: 0.7;
+  }
+}
+
+.moon {
+  top: 11%;
+  right: 13%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 38% 36%, var(--moon), color-mix(in srgb, var(--moon) 82%, var(--sky-mid)));
+  box-shadow: 0 0 22px 6px color-mix(in srgb, var(--moon) 28%, transparent);
+}
+
+.surface-panel .moon {
+  width: 42px;
+  height: 42px;
+  box-shadow: 0 0 40px 12px color-mix(in srgb, var(--moon) 24%, transparent);
+}
+
+.mountains {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 46%;
+}
+
+.mountains .far {
+  fill: var(--mountain-far);
+}
+
+.mountains .caps {
+  fill: var(--mountain-snow);
+  opacity: 0.85;
+}
+
+.mountains .near,
+.mountains .pines,
+.mountains .cabin-body,
+.mountains .cabin-roof,
+.mountains .cabin-chimney {
+  fill: var(--mountain-near);
+}
+
+.mountains .cabin {
+  display: none;
+}
+
+.scene.has-cabin .mountains .cabin {
+  display: inline;
+}
+
+.mountains .cabin-window {
+  fill: var(--cabin-light);
+  filter: drop-shadow(0 0 5px var(--cabin-light));
+}
+
+#snow {
+  inset: 0;
+  z-index: 2;
+}
+
+/* A soft grey veil rolls in during Snowstorm Mode. */
+.scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: color-mix(in srgb, var(--sky-mid) 45%, #a7b4c6);
+  opacity: 0;
+  transition: opacity 2.5s ease;
+}
+
+.scene.storm::after {
+  opacity: 0.2;
+}
+
+.scene.no-scenery .sky,
+.scene.no-scenery .stars,
+.scene.no-scenery .aurora,
+.scene.no-scenery .moon,
+.scene.no-scenery .mountains,
+.scene.no-aurora .aurora {
+  display: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+
+.card {
+  text-align: center;
+  padding: 14px 20px 16px;
+  border-radius: 10px;
+  color: var(--vscode-foreground, #e6edf6);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: var(--vscode-font-size, 13px);
+  background: color-mix(in srgb, var(--vscode-sideBar-background, #0b1220) 72%, transparent);
+  border: 1px solid var(--vscode-widget-border, transparent);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.25);
+}
+
+.card .glyph {
+  font-size: 22px;
+  line-height: 1;
+  opacity: 0.85;
+}
+
+.card p {
+  margin: 8px 0 12px;
+  opacity: 0.9;
+}
+
+.card button {
+  font: inherit;
+  color: var(--vscode-button-foreground, #fff);
+  background: var(--vscode-button-background, #2f6fbf);
+  border: none;
+  border-radius: 4px;
+  padding: 5px 14px;
+  cursor: pointer;
+}
+
+.card button:hover {
+  background: var(--vscode-button-hoverBackground, #3a7bd0);
+}
+
+.card button:focus-visible {
+  outline: 1px solid var(--vscode-focusBorder, #7cc4ff);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora .band {
+    animation: none;
+  }
+  .scene::after {
+    transition: none;
+  }
+}

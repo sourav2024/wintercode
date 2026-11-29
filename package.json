@@ -1,0 +1,392 @@
+{
+  "name": "wintercode",
+  "displayName": "WinterCode — Snowfall & Winter Themes",
+  "description": "A calm winter atmosphere for VS Code: a living snow globe, gentle configurable snowfall, and three handcrafted winter color themes.",
+  "version": "1.0.0",
+  "publisher": "sourav2024",
+  "license": "MIT",
+  "icon": "media/icons/icon.png",
+  "galleryBanner": {
+    "color": "#0d1626",
+    "theme": "dark"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sourav2024/wintercode.git"
+  },
+  "bugs": {
+    "url": "https://github.com/sourav2024/wintercode/issues"
+  },
+  "homepage": "https://github.com/sourav2024/wintercode#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "keywords": [
+    "snow",
+    "winter",
+    "snowfall",
+    "theme",
+    "dark theme",
+    "aurora",
+    "cozy",
+    "ambient",
+    "christmas",
+    "holiday"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:wintercode.snowWindow"
+  ],
+  "contributes": {
+    "commands": [
+      {
+        "command": "wintercode.enableSnowfall",
+        "title": "Enable Snowfall",
+        "category": "WinterCode",
+        "icon": "$(play)"
+      },
+      {
+        "command": "wintercode.disableSnowfall",
+        "title": "Disable Snowfall",
+        "category": "WinterCode",
+        "icon": "$(debug-pause)"
+      },
+      {
+        "command": "wintercode.toggleSnowfall",
+        "title": "Toggle Snowfall",
+        "category": "WinterCode"
+      },
+      {
+        "command": "wintercode.changeIntensity",
+        "title": "Change Snowfall Intensity",
+        "category": "WinterCode",
+        "icon": "$(settings)"
+      },
+      {
+        "command": "wintercode.changeTheme",
+        "title": "Change Winter Theme",
+        "category": "WinterCode",
+        "icon": "$(symbol-color)"
+      },
+      {
+        "command": "wintercode.openSettings",
+        "title": "Open Settings",
+        "category": "WinterCode",
+        "icon": "$(settings-gear)"
+      },
+      {
+        "command": "wintercode.snowstorm",
+        "title": "Snowstorm Mode",
+        "category": "WinterCode",
+        "icon": "$(zap)"
+      },
+      {
+        "command": "wintercode.openSnowWindow",
+        "title": "Open Snow Window",
+        "category": "WinterCode",
+        "icon": "$(screen-full)"
+      },
+      {
+        "command": "wintercode.showSnowGlobe",
+        "title": "Show Snow Globe",
+        "category": "WinterCode"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "wintercode.disableSnowfall",
+          "when": "view == wintercode.snowView && wintercode.snowfallEnabled",
+          "group": "navigation@1"
+        },
+        {
+          "command": "wintercode.enableSnowfall",
+          "when": "view == wintercode.snowView && !wintercode.snowfallEnabled",
+          "group": "navigation@1"
+        },
+        {
+          "command": "wintercode.snowstorm",
+          "when": "view == wintercode.snowView && wintercode.snowfallEnabled",
+          "group": "navigation@2"
+        },
+        {
+          "command": "wintercode.openSnowWindow",
+          "when": "view == wintercode.snowView",
+          "group": "navigation@3"
+        },
+        {
+          "command": "wintercode.changeIntensity",
+          "when": "view == wintercode.snowView",
+          "group": "more@1"
+        },
+        {
+          "command": "wintercode.changeTheme",
+          "when": "view == wintercode.snowView",
+          "group": "more@2"
+        },
+        {
+          "command": "wintercode.openSettings",
+          "when": "view == wintercode.snowView",
+          "group": "more@3"
+        }
+      ],
+      "editor/title": [
+        {
+          "command": "wintercode.snowstorm",
+          "when": "activeWebviewPanelId == wintercode.snowWindow && wintercode.snowfallEnabled",
+          "group": "navigation@1"
+        }
+      ]
+    },
+    "views": {
+      "explorer": [
+        {
+          "type": "webview",
+          "id": "wintercode.snowView",
+          "name": "Snow Globe",
+          "icon": "media/icons/snowflake.svg",
+          "contextualTitle": "WinterCode"
+        }
+      ]
+    },
+    "themes": [
+      {
+        "label": "WinterCode Midnight Snow",
+        "uiTheme": "vs-dark",
+        "path": "./themes/midnight-snow-color-theme.json"
+      },
+      {
+        "label": "WinterCode Arctic Aurora",
+        "uiTheme": "vs-dark",
+        "path": "./themes/arctic-aurora-color-theme.json"
+      },
+      {
+        "label": "WinterCode Cozy Winter",
+        "uiTheme": "vs-dark",
+        "path": "./themes/cozy-winter-color-theme.json"
+      }
+    ],
+    "configuration": {
+      "title": "WinterCode",
+      "properties": {
+        "wintercode.snowfall.enabled": {
+          "type": "boolean",
+          "default": true,
+          "order": 0,
+          "markdownDescription": "Show falling snow in the **Snow Globe** view and the **Snow Window**. When disabled, the animation loop stops completely."
+        },
+        "wintercode.snowfall.intensity": {
+          "type": "string",
+          "default": "normal",
+          "order": 1,
+          "enum": [
+            "light",
+            "normal",
+            "heavy",
+            "blizzard"
+          ],
+          "enumDescriptions": [
+            "A few drifting flakes. Barely-there ambience.",
+            "Steady, gentle snowfall.",
+            "Dense snowfall with livelier gusts.",
+            "Fast, wind-driven snow."
+          ],
+          "description": "How much snow falls."
+        },
+        "wintercode.snowfall.flakeSize": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.5,
+          "maximum": 2,
+          "order": 2,
+          "description": "Snowflake size multiplier (0.5 – 2)."
+        },
+        "wintercode.snowfall.speed": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.25,
+          "maximum": 3,
+          "order": 3,
+          "description": "Falling speed multiplier (0.25 – 3)."
+        },
+        "wintercode.snowfall.wind": {
+          "type": "number",
+          "default": 0.15,
+          "minimum": -1,
+          "maximum": 1,
+          "order": 4,
+          "description": "Wind strength and direction (-1 blows left, 0 is still air, 1 blows right). Natural gusts are added on top."
+        },
+        "wintercode.snowfall.opacity": {
+          "type": "number",
+          "default": 0.85,
+          "minimum": 0.1,
+          "maximum": 1,
+          "order": 5,
+          "description": "Opacity of the snowflakes (0.1 – 1)."
+        },
+        "wintercode.performance.quality": {
+          "type": "string",
+          "default": "auto",
+          "order": 10,
+          "enum": [
+            "auto",
+            "high",
+            "balanced",
+            "low"
+          ],
+          "enumDescriptions": [
+            "Start balanced and automatically drop to Low if frames get expensive.",
+            "Up to 60 FPS, crystal-shaped flakes, full pixel density.",
+            "Up to 40 FPS with fewer flakes. A good default for laptops.",
+            "Low-power mode: 24 FPS, few round flakes, no glow, static aurora."
+          ],
+          "description": "Animation quality. Lower settings use less CPU/GPU."
+        },
+        "wintercode.performance.respectReducedMotion": {
+          "type": "boolean",
+          "default": true,
+          "order": 11,
+          "markdownDescription": "Show a still snow scene instead of animation when `#workbench.reduceMotion#` is on (or set to auto and your OS asks for reduced motion)."
+        },
+        "wintercode.theme": {
+          "type": "string",
+          "default": "midnight-snow",
+          "order": 20,
+          "enum": [
+            "midnight-snow",
+            "arctic-aurora",
+            "cozy-winter"
+          ],
+          "enumDescriptions": [
+            "Deep navy with icy blue accents.",
+            "Blue and violet with aurora cyan highlights.",
+            "Warm browns with soft cream highlights."
+          ],
+          "markdownDescription": "Preferred winter theme. Changing this setting applies the matching color theme. You can also use **WinterCode: Change Winter Theme**."
+        },
+        "wintercode.snowstorm.durationSeconds": {
+          "type": "number",
+          "default": 20,
+          "minimum": 5,
+          "maximum": 300,
+          "order": 30,
+          "description": "How long Snowstorm Mode lasts, in seconds."
+        },
+        "wintercode.effects.accumulation": {
+          "type": "boolean",
+          "default": true,
+          "order": 40,
+          "description": "Let a thin layer of snow settle along the bottom edge of the snow scenes."
+        },
+        "wintercode.effects.scenery": {
+          "type": "boolean",
+          "default": true,
+          "order": 41,
+          "description": "Show the night sky and mountain silhouettes behind the snow."
+        },
+        "wintercode.effects.aurora": {
+          "type": "boolean",
+          "default": true,
+          "order": 42,
+          "description": "Show a soft, slowly shifting aurora in the sky."
+        },
+        "wintercode.effects.glow": {
+          "type": "boolean",
+          "default": true,
+          "order": 43,
+          "description": "Give nearby snowflakes a soft glow (disabled automatically in Low quality)."
+        },
+        "wintercode.effects.statusBar": {
+          "type": "boolean",
+          "default": true,
+          "order": 44,
+          "description": "Show the ❄ snowfall toggle in the status bar."
+        }
+      }
+    },
+    "walkthroughs": [
+      {
+        "id": "wintercode.welcome",
+        "title": "Get cozy with WinterCode",
+        "description": "Pick a winter theme and set up your snow globe in under a minute.",
+        "steps": [
+          {
+            "id": "chooseTheme",
+            "title": "Choose a winter theme",
+            "description": "Midnight Snow, Arctic Aurora or Cozy Winter. Use the arrow keys to preview each one live.\n[Choose Theme](command:wintercode.changeTheme)",
+            "media": {
+              "image": "media/assets/walkthrough-themes.png",
+              "altText": "The three WinterCode color themes side by side."
+            },
+            "completionEvents": [
+              "onCommand:wintercode.changeTheme"
+            ]
+          },
+          {
+            "id": "snowGlobe",
+            "title": "Meet the Snow Globe",
+            "description": "The Snow Globe lives at the bottom of the Explorer. Drag it to the panel or the secondary side bar if you prefer.\n[Show Snow Globe](command:wintercode.showSnowGlobe)",
+            "media": {
+              "image": "media/assets/theme-midnight-snow.png",
+              "altText": "The Snow Globe view below the Explorer file tree, next to code in Midnight Snow."
+            },
+            "completionEvents": [
+              "onView:wintercode.snowView"
+            ]
+          },
+          {
+            "id": "snowWindow",
+            "title": "Open a Snow Window",
+            "description": "Put a full-size snow scene in an editor tab beside your code. Try Snowstorm Mode while it's open.\n[Open Snow Window](command:wintercode.openSnowWindow)",
+            "media": {
+              "image": "media/assets/snow-window.png",
+              "altText": "A full-size snow scene with aurora and mountains."
+            },
+            "completionEvents": [
+              "onCommand:wintercode.openSnowWindow"
+            ]
+          },
+          {
+            "id": "tune",
+            "title": "Tune the snowfall",
+            "description": "Set intensity, flake size, speed, wind, opacity and quality, or turn individual effects on and off.\n[Open Settings](command:wintercode.openSettings)",
+            "media": {
+              "markdown": "media/walkthrough/settings.md"
+            },
+            "completionEvents": [
+              "onCommand:wintercode.openSettings",
+              "onSettingChanged:wintercode.snowfall.intensity"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "scripts": {
+    "compile": "tsc -p .",
+    "typecheck": "tsc -p . --noEmit",
+    "bundle": "node esbuild.mjs",
+    "bundle:prod": "node esbuild.mjs --production",
+    "watch": "node esbuild.mjs --watch",
+    "generate:themes": "npm run compile && node out/scripts/generate-themes.js",
+    "test": "npm run test:unit",
+    "test:unit": "npm run compile && node --test \"out/tests/unit/**/*.test.js\"",
+    "test:integration": "npm run compile && npm run bundle && node out/tests/integration/runTest.js",
+    "package": "vsce package",
+    "vscode:prepublish": "npm run bundle:prod"
+  },
+  "devDependencies": {
+    "@types/node": "20.19.43",
+    "@types/vscode": "1.90.0",
+    "@vscode/test-electron": "3.1.0",
+    "@vscode/vsce": "4.1.1",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
