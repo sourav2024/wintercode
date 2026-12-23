@@ -261,12 +261,13 @@ body {
 }
 
 /* Stretched to the scene width; the height follows the width within limits
-   so the skyline keeps its proportions in both the globe and a wide window. */
+   so the skyline keeps its proportions in the globe, a wide window and a
+   tall, narrow view alike. */
 .rooftops {
   left: 0;
   bottom: 0;
   width: 100%;
-  height: clamp(24%, 13vw, 34%);
+  height: clamp(12%, 13vw, 34%);
 }
 
 .rooftops .roof-far {
