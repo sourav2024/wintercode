@@ -1,4 +1,6 @@
 import { strict as assert } from 'node:assert';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it } from 'node:test';
 import { buildContentSecurityPolicy, buildSceneHtml, escapeHtml } from '../../src/providers/webviewHtml';
 import { isFromWebviewMessage, isToWebviewMessage } from '../../src/webview/protocol';
@@ -35,6 +37,17 @@ describe('webview HTML', () => {
     }
   });
 
+  it('contains the kite scenery layers, hidden by CSS unless a kite experience is active', () => {
+    for (const cls of ['day-sky', 'sun', 'haze', 'rooftops']) {
+      assert.match(html, new RegExp(`class="${cls}"`));
+    }
+    const css = readFileSync(join(__dirname, '..', '..', '..', 'media', 'styles', 'snow.css'), 'utf8');
+    assert.match(css, /\.scene:not\(\.exp-kites\) \.rooftops/);
+    // The canvas only accepts pointer input while the easter egg is on.
+    assert.match(css, /#snow \{[^}]*pointer-events: none/s);
+    assert.match(css, /\.scene\.interactive #snow \{\s*pointer-events: auto/);
+  });
+
   it('escapes interpolated values', () => {
     assert.equal(escapeHtml(`"><script>'&`), '&quot;&gt;&lt;script&gt;&#39;&amp;');
   });
@@ -44,6 +57,7 @@ describe('protocol guards', () => {
   it('accepts valid webview messages and rejects junk', () => {
     assert.ok(isFromWebviewMessage({ type: 'ready' }));
     assert.ok(isFromWebviewMessage({ type: 'enableSnowfall' }));
+    assert.ok(isFromWebviewMessage({ type: 'enableKites' }));
     assert.ok(isFromWebviewMessage({ type: 'qualityDowngraded', averageFrameMs: 9.1 }));
     assert.equal(isFromWebviewMessage({ type: 'qualityDowngraded' }), false);
     assert.equal(isFromWebviewMessage({ type: 'runCommand' }), false);

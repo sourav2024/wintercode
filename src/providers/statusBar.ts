@@ -1,5 +1,5 @@
 import * as vscode from 'vscode';
-import { INTENSITY_LABELS } from '../configuration/schema';
+import { EXPERIENCE_LABELS, INTENSITY_LABELS, KITE_WIND_LABELS, isKiteExperience } from '../configuration/schema';
 import { COMMANDS } from '../commands/ids';
 import type { SnowHub } from './snowHub';
 
@@ -23,6 +23,19 @@ export class SnowStatusBar implements vscode.Disposable {
       return;
     }
     const level = INTENSITY_LABELS[c.intensity].label;
+    if (isKiteExperience(c.experience)) {
+      // Kite experiences: the same spot toggles the kites instead of the snow.
+      const name = EXPERIENCE_LABELS[c.experience].label;
+      this.item.command = COMMANDS.toggleKites;
+      this.item.text = c.kites.enabled ? '🪁' : '🪁 Off';
+      this.item.tooltip = c.kites.enabled
+        ? `WinterCode: ${name}, ${KITE_WIND_LABELS[c.kites.wind].label.toLowerCase()} wind. Click to rest the kites.`
+        : `WinterCode: ${name} is paused. Click to fly the kites.`;
+      this.item.accessibilityInformation = { label: String(this.item.tooltip), role: 'button' };
+      this.item.show();
+      return;
+    }
+    this.item.command = COMMANDS.toggleSnowfall;
     if (!c.enabled) {
       this.item.text = '❄ Off';
       this.item.tooltip = 'WinterCode: snowfall is off. Click to let it snow.';

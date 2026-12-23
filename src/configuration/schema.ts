@@ -17,6 +17,31 @@ export type Quality = (typeof QUALITIES)[number];
 export const WINTER_THEME_IDS = ['midnight-snow', 'arctic-aurora', 'cozy-winter'] as const;
 export type WinterThemeId = (typeof WINTER_THEME_IDS)[number];
 
+/** The seasonal experience shown in the scenes. `snowfall` is the original Midnight Snow scene. */
+export const EXPERIENCES = ['snowfall', 'patangbazi', 'lohri'] as const;
+export type Experience = (typeof EXPERIENCES)[number];
+
+export const KITE_WINDS = ['calm', 'breeze', 'windy'] as const;
+export type KiteWind = (typeof KITE_WINDS)[number];
+
+export const KITE_DENSITIES = ['low', 'medium', 'high'] as const;
+export type KiteDensity = (typeof KITE_DENSITIES)[number];
+
+export interface KitesConfig {
+  enabled: boolean;
+  wind: KiteWind;
+  density: KiteDensity;
+  /** Animation speed multiplier, 0.25..2. */
+  speed: number;
+  /** Click a kite for a small celebration (off by default). */
+  interactive: boolean;
+}
+
+export interface LohriConfig {
+  /** Embers and occasional sparks in the Lohri Celebration scene. */
+  effects: boolean;
+}
+
 export interface EffectsConfig {
   accumulation: boolean;
   scenery: boolean;
@@ -37,6 +62,9 @@ export interface WinterConfig {
   theme: WinterThemeId;
   snowstormDurationSeconds: number;
   effects: EffectsConfig;
+  experience: Experience;
+  kites: KitesConfig;
+  lohri: LohriConfig;
 }
 
 export interface NumericRange {
@@ -51,6 +79,7 @@ export const RANGES = {
   wind: { min: -1, max: 1 },
   opacity: { min: 0.1, max: 1 },
   snowstormDurationSeconds: { min: 5, max: 300 },
+  'kites.speed': { min: 0.25, max: 2 },
 } as const satisfies Record<string, NumericRange>;
 
 export const DEFAULT_CONFIG: Readonly<WinterConfig> = Object.freeze({
@@ -71,6 +100,15 @@ export const DEFAULT_CONFIG: Readonly<WinterConfig> = Object.freeze({
     glow: true,
     statusBar: true,
   }),
+  experience: 'snowfall',
+  kites: Object.freeze({
+    enabled: true,
+    wind: 'breeze',
+    density: 'medium',
+    speed: 1,
+    interactive: false,
+  }),
+  lohri: Object.freeze({ effects: true }),
 });
 
 /**
@@ -93,6 +131,13 @@ export const SETTING_KEYS = {
   'effects.aurora': 'effects.aurora',
   'effects.glow': 'effects.glow',
   'effects.statusBar': 'effects.statusBar',
+  experience: 'experience',
+  'kites.enabled': 'kites.enabled',
+  'kites.wind': 'kites.wind',
+  'kites.density': 'kites.density',
+  'kites.speed': 'kites.speed',
+  'kites.interactive': 'kites.interactive',
+  'lohri.effects': 'lohri.effects',
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
@@ -143,8 +188,36 @@ export function sanitizeConfig(raw: RawSettings): WinterConfig {
       glow: pickBool(raw['effects.glow'], d.effects.glow),
       statusBar: pickBool(raw['effects.statusBar'], d.effects.statusBar),
     },
+    experience: pickEnum(raw['experience'], EXPERIENCES, d.experience),
+    kites: {
+      enabled: pickBool(raw['kites.enabled'], d.kites.enabled),
+      wind: pickEnum(raw['kites.wind'], KITE_WINDS, d.kites.wind),
+      density: pickEnum(raw['kites.density'], KITE_DENSITIES, d.kites.density),
+      speed: clampNumber(raw['kites.speed'], RANGES['kites.speed'], d.kites.speed),
+      interactive: pickBool(raw['kites.interactive'], d.kites.interactive),
+    },
+    lohri: {
+      effects: pickBool(raw['lohri.effects'], d.lohri.effects),
+    },
   };
 }
+
+/** True for the experiences that fly kites instead of snow. */
+export function isKiteExperience(experience: Experience): boolean {
+  return experience !== 'snowfall';
+}
+
+export const EXPERIENCE_LABELS: Record<Experience, { label: string; detail: string }> = {
+  snowfall: { label: 'Midnight Snow', detail: 'The original WinterCode snowfall under a night sky.' },
+  patangbazi: { label: 'Patangbazi', detail: 'Colourful paper kites drifting across a clear winter sky.' },
+  lohri: { label: 'Lohri Celebration', detail: 'Kites at golden hour, with soft embers and the odd festive spark.' },
+};
+
+export const KITE_WIND_LABELS: Record<KiteWind, { label: string; detail: string }> = {
+  calm: { label: 'Calm', detail: 'Gentle drifting, slow kites, very little tilt.' },
+  breeze: { label: 'Breeze', detail: 'Natural side-to-side movement at a moderate pace.' },
+  windy: { label: 'Windy', detail: 'Faster, livelier kites that still stay under control.' },
+};
 
 export const INTENSITY_LABELS: Record<Intensity, { label: string; detail: string }> = {
   light: { label: 'Light Snow', detail: 'A few drifting flakes. Barely-there ambience.' },

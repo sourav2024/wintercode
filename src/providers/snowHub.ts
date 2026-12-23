@@ -6,7 +6,7 @@
  */
 import * as vscode from 'vscode';
 import { readConfig, readReduceMotion, updateSetting } from '../configuration/config';
-import type { WinterConfig } from '../configuration/schema';
+import { isKiteExperience, type WinterConfig } from '../configuration/schema';
 import { PALETTES, paletteForColorTheme } from '../themes/palettes';
 import { isFromWebviewMessage, type SceneConfig, type Surface, type ToWebviewMessage } from '../webview/protocol';
 
@@ -20,6 +20,7 @@ export class SnowHub implements vscode.Disposable {
   private readonly clients = new Set<Client>();
   private config: WinterConfig = readConfig();
   private preview: Partial<WinterConfig> | undefined;
+  private windowFocused = vscode.window.state.focused;
   private stormEndsAt = 0;
   private stormTimer: ReturnType<typeof setTimeout> | undefined;
   private readonly changeEmitter = new vscode.EventEmitter<void>();
@@ -64,10 +65,23 @@ export class SnowHub implements vscode.Disposable {
     this.changeEmitter.fire();
   }
 
+  /** Tells the scenes whether the VS Code window is in the foreground. */
+  setWindowFocused(focused: boolean): void {
+    if (focused === this.windowFocused) {
+      return;
+    }
+    this.windowFocused = focused;
+    // Only the kite scenes react to window focus; snowfall behaves exactly as in 1.0.
+    if (isKiteExperience(this.current.experience)) {
+      this.broadcast();
+    }
+  }
+
   /** Temporarily overrides config (e.g. while browsing a quick pick). */
   setPreview(patch: Partial<WinterConfig> | undefined): void {
     this.preview = patch;
     this.broadcast();
+    this.changeEmitter.fire();
   }
 
   startSnowstorm(): void {
@@ -104,6 +118,16 @@ export class SnowHub implements vscode.Disposable {
         glow: c.effects.glow,
       },
       palette,
+      experience: c.experience,
+      kites: {
+        enabled: c.kites.enabled,
+        wind: c.kites.wind,
+        density: c.kites.density,
+        speed: c.kites.speed,
+        interactive: c.kites.interactive,
+        lohriEffects: c.lohri.effects,
+      },
+      windowFocused: this.windowFocused,
     };
   }
 
@@ -147,6 +171,11 @@ export class SnowHub implements vscode.Disposable {
       case 'enableSnowfall':
         updateSetting('snowfall.enabled', true).then(undefined, (err: unknown) =>
           this.log.error('Could not enable snowfall', err),
+        );
+        break;
+      case 'enableKites':
+        updateSetting('kites.enabled', true).then(undefined, (err: unknown) =>
+          this.log.error('Could not enable kites', err),
         );
         break;
       case 'qualityDowngraded':

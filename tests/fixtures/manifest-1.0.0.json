@@ -1,0 +1,127 @@
+{
+  "version": "1.0.0",
+  "settings": {
+    "wintercode.snowfall.enabled": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.snowfall.intensity": {
+      "type": "string",
+      "default": "normal",
+      "enum": [
+        "light",
+        "normal",
+        "heavy",
+        "blizzard"
+      ]
+    },
+    "wintercode.snowfall.flakeSize": {
+      "type": "number",
+      "default": 1,
+      "minimum": 0.5,
+      "maximum": 2
+    },
+    "wintercode.snowfall.speed": {
+      "type": "number",
+      "default": 1,
+      "minimum": 0.25,
+      "maximum": 3
+    },
+    "wintercode.snowfall.wind": {
+      "type": "number",
+      "default": 0.15,
+      "minimum": -1,
+      "maximum": 1
+    },
+    "wintercode.snowfall.opacity": {
+      "type": "number",
+      "default": 0.85,
+      "minimum": 0.1,
+      "maximum": 1
+    },
+    "wintercode.performance.quality": {
+      "type": "string",
+      "default": "auto",
+      "enum": [
+        "auto",
+        "high",
+        "balanced",
+        "low"
+      ]
+    },
+    "wintercode.performance.respectReducedMotion": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.theme": {
+      "type": "string",
+      "default": "midnight-snow",
+      "enum": [
+        "midnight-snow",
+        "arctic-aurora",
+        "cozy-winter"
+      ]
+    },
+    "wintercode.snowstorm.durationSeconds": {
+      "type": "number",
+      "default": 20,
+      "minimum": 5,
+      "maximum": 300
+    },
+    "wintercode.effects.accumulation": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.effects.scenery": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.effects.aurora": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.effects.glow": {
+      "type": "boolean",
+      "default": true
+    },
+    "wintercode.effects.statusBar": {
+      "type": "boolean",
+      "default": true
+    }
+  },
+  "commands": [
+    "wintercode.enableSnowfall",
+    "wintercode.disableSnowfall",
+    "wintercode.toggleSnowfall",
+    "wintercode.changeIntensity",
+    "wintercode.changeTheme",
+    "wintercode.openSettings",
+    "wintercode.snowstorm",
+    "wintercode.openSnowWindow",
+    "wintercode.showSnowGlobe"
+  ],
+  "themes": [
+    {
+      "label": "WinterCode Midnight Snow",
+      "uiTheme": "vs-dark",
+      "path": "./themes/midnight-snow-color-theme.json"
+    },
+    {
+      "label": "WinterCode Arctic Aurora",
+      "uiTheme": "vs-dark",
+      "path": "./themes/arctic-aurora-color-theme.json"
+    },
+    {
+      "label": "WinterCode Cozy Winter",
+      "uiTheme": "vs-dark",
+      "path": "./themes/cozy-winter-color-theme.json"
+    }
+  ],
+  "views": [
+    "wintercode.snowView"
+  ],
+  "activationEvents": [
+    "onStartupFinished",
+    "onWebviewPanel:wintercode.snowWindow"
+  ]
+}

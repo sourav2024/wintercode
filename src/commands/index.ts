@@ -1,6 +1,21 @@
 import * as vscode from 'vscode';
 import { updateSetting } from '../configuration/config';
-import { INTENSITIES, INTENSITY_LABELS, WINTER_THEME_IDS, type Intensity, type WinterThemeId } from '../configuration/schema';
+import {
+  EXPERIENCES,
+  EXPERIENCE_LABELS,
+  INTENSITIES,
+  INTENSITY_LABELS,
+  KITE_WINDS,
+  KITE_WIND_LABELS,
+  WINTER_THEME_IDS,
+  isKiteExperience,
+  type Experience,
+  type Intensity,
+  type KiteWind,
+  type SettingKey,
+  type WinterConfig,
+  type WinterThemeId,
+} from '../configuration/schema';
 import type { SnowHub } from '../providers/snowHub';
 import type { SnowPanelManager } from '../providers/snowPanel';
 import type { SnowViewProvider } from '../providers/snowViewProvider';
@@ -89,6 +104,96 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable[] {
     pick.show();
   };
 
+  /**
+   * A quick pick that previews each option live in the open scenes, saves the
+   * choice on Enter and restores the previous state on Esc.
+   */
+  const pickWithPreview = <T extends string>(o: {
+    title: string;
+    values: readonly T[];
+    labels: Record<T, { label: string; detail: string }>;
+    current: T;
+    setting: SettingKey;
+    preview: (value: T) => Partial<WinterConfig>;
+  }): void => {
+    type Item = vscode.QuickPickItem & { id: T };
+    const items: Item[] = o.values.map((id) => ({
+      id,
+      label: o.labels[id].label,
+      detail: o.labels[id].detail,
+      description: id === o.current ? 'current' : undefined,
+    }));
+    const pick = vscode.window.createQuickPick<Item>();
+    pick.title = o.title;
+    pick.placeholder = 'Browse to preview, Enter to apply, Esc to cancel';
+    pick.items = items;
+    pick.activeItems = items.filter((i) => i.id === o.current);
+
+    let accepted = false;
+    pick.onDidChangeActive(([item]) => {
+      if (item) {
+        hub.setPreview(o.preview(item.id));
+      }
+    });
+    pick.onDidAccept(() => {
+      const [item] = pick.selectedItems;
+      accepted = true;
+      pick.hide();
+      if (item) {
+        void updateSetting(o.setting, item.id)
+          .then(() => hub.setPreview(undefined))
+          .then(() => ensureSnowVisible())
+          .then(undefined, (err: unknown) => log.error(`Saving ${o.setting} failed`, err));
+      }
+    });
+    pick.onDidHide(() => {
+      if (!accepted) {
+        hub.setPreview(undefined);
+      }
+      pick.dispose();
+    });
+    pick.show();
+  };
+
+  const changeExperience = async (): Promise<void> => {
+    pickWithPreview<Experience>({
+      title: 'WinterCode: Seasonal Experience',
+      values: EXPERIENCES,
+      labels: EXPERIENCE_LABELS,
+      current: hub.current.experience,
+      setting: 'experience',
+      preview: (experience) => ({ experience }),
+    });
+  };
+
+  const changeKiteWind = async (): Promise<void> => {
+    pickWithPreview<KiteWind>({
+      title: 'WinterCode: Kite Wind',
+      values: KITE_WINDS,
+      labels: KITE_WIND_LABELS,
+      current: hub.current.kites.wind,
+      setting: 'kites.wind',
+      preview: (wind) => ({ kites: { ...hub.current.kites, wind } }),
+    });
+  };
+
+  const toggleKites = async (): Promise<void> => {
+    const c = hub.current;
+    if (!isKiteExperience(c.experience)) {
+      // Asking for kites from the snow scene switches to Patangbazi.
+      await updateSetting('experience', 'patangbazi');
+      if (!c.kites.enabled) {
+        await updateSetting('kites.enabled', true);
+      }
+      await ensureSnowVisible();
+      return;
+    }
+    await updateSetting('kites.enabled', !c.kites.enabled);
+    if (!c.kites.enabled) {
+      await ensureSnowVisible();
+    }
+  };
+
   const changeTheme = async (): Promise<void> => {
     const restore = snapshotColorTheme();
     type Item = vscode.QuickPickItem & { id: WinterThemeId };
@@ -147,6 +252,13 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable[] {
       await vscode.commands.executeCommand('workbench.action.openSettings', `@ext:${extensionId}`);
     }),
     [COMMANDS.snowstorm]: safe('Snowstorm Mode', async () => {
+      if (isKiteExperience(hub.current.experience)) {
+        // Never switch the user's experience behind their back: just say where the storm lives.
+        void vscode.window.showInformationMessage(
+          'WinterCode: Snowstorm Mode belongs to Midnight Snow. Use "WinterCode: Change Seasonal Experience" to switch back to snowfall.',
+        );
+        return;
+      }
       if (!hub.current.enabled) {
         await updateSetting('snowfall.enabled', true);
       }
@@ -155,6 +267,9 @@ export function registerCommands(deps: CommandDeps): vscode.Disposable[] {
     }),
     [COMMANDS.openSnowWindow]: safe('Open Snow Window', () => panel.show()),
     [COMMANDS.showSnowGlobe]: safe('Show Snow Globe', () => view.reveal(false)),
+    [COMMANDS.changeExperience]: safe('Change Seasonal Experience', changeExperience),
+    [COMMANDS.toggleKites]: safe('Toggle Kites', toggleKites),
+    [COMMANDS.changeKiteWind]: safe('Change Kite Wind', changeKiteWind),
   };
 
   return Object.entries(handlers).map(([id, handler]) => vscode.commands.registerCommand(id, handler));

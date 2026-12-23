@@ -44,6 +44,20 @@ const MOUNTAINS_SVG = `
   </g>
 </svg>`;
 
+/** Winter-afternoon rooftops for the kite scenes: a far skyline and nearer flat roofs. */
+const ROOFTOPS_SVG = `
+<svg class="rooftops" viewBox="0 0 1000 200" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path class="roof-far" d="M0 200 L0 96 L70 96 L70 84 L96 84 L96 96 L150 96 L150 74 L230 74 L230 100 L300 100 L300 88 L318 88 L318 70 L352 70 L352 88 L420 88 L420 104 L452 104 Q452 86 466 80 Q480 86 480 104 L500 104 L500 80 L560 80 L560 66 L590 66 L590 80 L660 80 L660 98 L740 98 L740 78 L800 78 L800 92 L880 92 L880 72 L940 72 L940 94 L1000 94 L1000 200 Z"/>
+  <path class="roof-far" d="M465 80 L465 70 L467 70 L467 80 Z"/>
+  <g class="roof-windows">
+    <rect x="166" y="84" width="7" height="8" rx="1"/><rect x="204" y="84" width="7" height="8" rx="1"/>
+    <rect x="516" y="90" width="7" height="8" rx="1"/><rect x="896" y="82" width="7" height="8" rx="1"/>
+    <rect x="756" y="88" width="7" height="8" rx="1"/>
+  </g>
+  <path class="roof-near" d="M0 200 L0 150 L120 150 L120 136 L180 136 L180 150 L260 150 L260 158 L380 158 L380 140 L400 140 L400 124 L450 124 L450 140 L520 140 L520 162 L640 162 L640 146 L760 146 L760 132 L800 132 L800 146 L860 146 L860 156 L1000 156 L1000 200 Z"/>
+  <path class="roof-near" d="M686 146 L686 142 L690 142 L690 128 Q690 124 694 124 L720 124 Q724 124 724 128 L724 142 L728 142 L728 146 Z M282 158 L282 154 L286 154 L286 142 Q286 139 289 139 L309 139 Q312 139 312 142 L312 154 L316 154 L316 158 Z"/>
+</svg>`;
+
 export function buildSceneHtml(o: SceneHtmlOptions): string {
   const csp = buildContentSecurityPolicy(o.cspSource, o.nonce);
   const title = o.surface === 'panel' ? 'Snow Window' : 'Snow Globe';
@@ -63,6 +77,10 @@ export function buildSceneHtml(o: SceneHtmlOptions): string {
     <div class="aurora" aria-hidden="true"><span class="band b1"></span><span class="band b2"></span><span class="band b3"></span></div>
     <div class="moon" aria-hidden="true"></div>
     ${MOUNTAINS_SVG}
+    <div class="day-sky"></div>
+    <div class="sun" aria-hidden="true"></div>
+    <div class="haze" aria-hidden="true"></div>
+    ${ROOFTOPS_SVG}
     <canvas id="snow" aria-hidden="true"></canvas>
     <div id="overlay" class="overlay" hidden>
       <div class="card">

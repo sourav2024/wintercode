@@ -35,6 +35,44 @@ describe('sanitizeConfig', () => {
     assert.equal(c.effects.glow, true);
   });
 
+  it('keeps valid kite settings', () => {
+    const c = sanitizeConfig({
+      experience: 'lohri',
+      'kites.enabled': false,
+      'kites.wind': 'windy',
+      'kites.density': 'high',
+      'kites.speed': 1.5,
+      'kites.interactive': true,
+      'lohri.effects': false,
+    });
+    assert.equal(c.experience, 'lohri');
+    assert.deepEqual(c.kites, { enabled: false, wind: 'windy', density: 'high', speed: 1.5, interactive: true });
+    assert.equal(c.lohri.effects, false);
+  });
+
+  it('cleans up invalid kite settings', () => {
+    const c = sanitizeConfig({
+      experience: 'monsoon',
+      'kites.wind': 'hurricane',
+      'kites.density': 12,
+      'kites.speed': 50,
+      'kites.interactive': 'yes',
+      'lohri.effects': null,
+    });
+    assert.equal(c.experience, 'snowfall');
+    assert.equal(c.kites.wind, DEFAULT_CONFIG.kites.wind);
+    assert.equal(c.kites.density, DEFAULT_CONFIG.kites.density);
+    assert.equal(c.kites.speed, 2);
+    assert.equal(c.kites.interactive, false);
+    assert.equal(c.lohri.effects, true);
+    assert.equal(sanitizeConfig({ 'kites.speed': 0 }).kites.speed, 0.25);
+  });
+
+  it('the kite easter egg is off unless the user turns it on', () => {
+    assert.equal(DEFAULT_CONFIG.kites.interactive, false);
+    assert.equal(DEFAULT_CONFIG.experience, 'snowfall');
+  });
+
   it('clamps out-of-range numbers', () => {
     const c = sanitizeConfig({
       'snowfall.flakeSize': 99,

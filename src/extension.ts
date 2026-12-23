@@ -1,8 +1,8 @@
 import * as vscode from 'vscode';
 import { registerCommands } from './commands';
-import { CONTEXT_SNOWFALL_ENABLED } from './commands/ids';
+import { CONTEXT_KITES_ENABLED, CONTEXT_KITE_EXPERIENCE, CONTEXT_SNOWFALL_ENABLED } from './commands/ids';
 import { affectsWinterCode, readConfig } from './configuration/config';
-import { CONFIG_SECTION } from './configuration/schema';
+import { CONFIG_SECTION, isKiteExperience } from './configuration/schema';
 import { SnowHub } from './providers/snowHub';
 import { SnowPanelManager } from './providers/snowPanel';
 import { SnowStatusBar } from './providers/statusBar';
@@ -19,7 +19,10 @@ export function activate(context: vscode.ExtensionContext): void {
   const statusBar = new SnowStatusBar(hub);
 
   const syncContext = (): void => {
-    void vscode.commands.executeCommand('setContext', CONTEXT_SNOWFALL_ENABLED, hub.current.enabled);
+    const c = hub.current;
+    void vscode.commands.executeCommand('setContext', CONTEXT_SNOWFALL_ENABLED, c.enabled);
+    void vscode.commands.executeCommand('setContext', CONTEXT_KITE_EXPERIENCE, isKiteExperience(c.experience));
+    void vscode.commands.executeCommand('setContext', CONTEXT_KITES_ENABLED, c.kites.enabled);
   };
   syncContext();
 
@@ -42,6 +45,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     }),
     vscode.window.onDidChangeActiveColorTheme(() => hub.refresh()),
+    vscode.window.onDidChangeWindowState((state) => hub.setWindowFocused(state.focused)),
   );
 
   // First run: a quiet, self-dismissing hint instead of a notification popup.

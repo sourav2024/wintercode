@@ -7,11 +7,21 @@ import { strict as assert } from 'node:assert';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it } from 'node:test';
-import { COMMANDS, CONTEXT_SNOWFALL_ENABLED, SNOW_VIEW_ID, SNOW_WINDOW_VIEW_TYPE } from '../../src/commands/ids';
+import {
+  COMMANDS,
+  CONTEXT_KITES_ENABLED,
+  CONTEXT_KITE_EXPERIENCE,
+  CONTEXT_SNOWFALL_ENABLED,
+  SNOW_VIEW_ID,
+  SNOW_WINDOW_VIEW_TYPE,
+} from '../../src/commands/ids';
 import {
   CONFIG_SECTION,
   DEFAULT_CONFIG,
+  EXPERIENCES,
   INTENSITIES,
+  KITE_DENSITIES,
+  KITE_WINDS,
   QUALITIES,
   RANGES,
   SETTING_KEYS,
@@ -52,11 +62,13 @@ interface Manifest {
 const manifest = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')) as Manifest;
 const props = manifest.contributes.configuration.properties;
 
+/** Looks a field such as `kites.wind` up in DEFAULT_CONFIG. */
 function defaultFor(field: string): unknown {
-  if (field.startsWith('effects.')) {
-    return DEFAULT_CONFIG.effects[field.slice('effects.'.length) as keyof typeof DEFAULT_CONFIG.effects];
+  let value: unknown = DEFAULT_CONFIG;
+  for (const part of field.split('.')) {
+    value = (value as Record<string, unknown>)[part];
   }
-  return DEFAULT_CONFIG[field as keyof typeof DEFAULT_CONFIG];
+  return value;
 }
 
 describe('package.json manifest', () => {
@@ -92,7 +104,13 @@ describe('package.json manifest', () => {
         const keys = (e.when ?? '').match(/wintercode\.[A-Za-z]+/g) ?? [];
         for (const k of keys) {
           assert.ok(
-            [CONTEXT_SNOWFALL_ENABLED, SNOW_VIEW_ID, SNOW_WINDOW_VIEW_TYPE].includes(k),
+            [
+              CONTEXT_SNOWFALL_ENABLED,
+              CONTEXT_KITE_EXPERIENCE,
+              CONTEXT_KITES_ENABLED,
+              SNOW_VIEW_ID,
+              SNOW_WINDOW_VIEW_TYPE,
+            ].includes(k),
             `${menu}: unknown key ${k}`,
           );
         }
@@ -129,6 +147,9 @@ describe('package.json manifest', () => {
     check(SETTING_KEYS.intensity, INTENSITIES);
     check(SETTING_KEYS.quality, QUALITIES);
     check(SETTING_KEYS.theme, WINTER_THEME_IDS);
+    check(SETTING_KEYS.experience, EXPERIENCES);
+    check(SETTING_KEYS['kites.wind'], KITE_WINDS);
+    check(SETTING_KEYS['kites.density'], KITE_DENSITIES);
   });
 
   it('contributes the Snow Globe webview view', () => {

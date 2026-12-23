@@ -1,8 +1,8 @@
 {
   "name": "wintercode",
-  "displayName": "WinterCode — Snowfall & Winter Themes",
-  "description": "A calm winter atmosphere for VS Code: a living snow globe, gentle configurable snowfall, and three handcrafted winter color themes.",
-  "version": "1.0.0",
+  "displayName": "WinterCode — Snowfall, Kites & Winter Themes",
+  "description": "A calm winter atmosphere for VS Code: a living snow globe, gentle snowfall, three handcrafted winter themes, and now Patangbazi: paper kites over a winter sky, with a Lohri celebration mode.",
+  "version": "1.1.0",
   "publisher": "sourav2024",
   "license": "MIT",
   "icon": "media/icons/icon.png",
@@ -35,7 +35,12 @@
     "cozy",
     "ambient",
     "christmas",
-    "holiday"
+    "holiday",
+    "kites",
+    "patang",
+    "lohri",
+    "makar sankranti",
+    "punjab"
   ],
   "main": "./dist/extension.js",
   "activationEvents": [
@@ -95,23 +100,39 @@
         "command": "wintercode.showSnowGlobe",
         "title": "Show Snow Globe",
         "category": "WinterCode"
+      },
+      {
+        "command": "wintercode.changeExperience",
+        "title": "Change Seasonal Experience",
+        "category": "WinterCode",
+        "icon": "$(sparkle)"
+      },
+      {
+        "command": "wintercode.toggleKites",
+        "title": "Toggle Kites",
+        "category": "WinterCode"
+      },
+      {
+        "command": "wintercode.changeKiteWind",
+        "title": "Change Kite Wind",
+        "category": "WinterCode"
       }
     ],
     "menus": {
       "view/title": [
         {
           "command": "wintercode.disableSnowfall",
-          "when": "view == wintercode.snowView && wintercode.snowfallEnabled",
+          "when": "view == wintercode.snowView && wintercode.snowfallEnabled && !wintercode.kiteExperience",
           "group": "navigation@1"
         },
         {
           "command": "wintercode.enableSnowfall",
-          "when": "view == wintercode.snowView && !wintercode.snowfallEnabled",
+          "when": "view == wintercode.snowView && !wintercode.snowfallEnabled && !wintercode.kiteExperience",
           "group": "navigation@1"
         },
         {
           "command": "wintercode.snowstorm",
-          "when": "view == wintercode.snowView && wintercode.snowfallEnabled",
+          "when": "view == wintercode.snowView && wintercode.snowfallEnabled && !wintercode.kiteExperience",
           "group": "navigation@2"
         },
         {
@@ -121,7 +142,7 @@
         },
         {
           "command": "wintercode.changeIntensity",
-          "when": "view == wintercode.snowView",
+          "when": "view == wintercode.snowView && !wintercode.kiteExperience",
           "group": "more@1"
         },
         {
@@ -133,12 +154,27 @@
           "command": "wintercode.openSettings",
           "when": "view == wintercode.snowView",
           "group": "more@3"
+        },
+        {
+          "command": "wintercode.changeExperience",
+          "when": "view == wintercode.snowView",
+          "group": "more@0"
+        },
+        {
+          "command": "wintercode.changeKiteWind",
+          "when": "view == wintercode.snowView && wintercode.kiteExperience",
+          "group": "more@1"
+        },
+        {
+          "command": "wintercode.toggleKites",
+          "when": "view == wintercode.snowView && wintercode.kiteExperience",
+          "group": "more@1"
         }
       ],
       "editor/title": [
         {
           "command": "wintercode.snowstorm",
-          "when": "activeWebviewPanelId == wintercode.snowWindow && wintercode.snowfallEnabled",
+          "when": "activeWebviewPanelId == wintercode.snowWindow && wintercode.snowfallEnabled && !wintercode.kiteExperience",
           "group": "navigation@1"
         }
       ]
@@ -244,7 +280,7 @@
             "Start balanced and automatically drop to Low if frames get expensive.",
             "Up to 60 FPS, crystal-shaped flakes, full pixel density.",
             "Up to 40 FPS with fewer flakes. A good default for laptops.",
-            "Low-power mode: 24 FPS, few round flakes, no glow, static aurora."
+            "Performance mode: 24 FPS, few round flakes or at most 6 kites, no glow, static aurora."
           ],
           "description": "Animation quality. Lower settings use less CPU/GPU."
         },
@@ -252,7 +288,7 @@
           "type": "boolean",
           "default": true,
           "order": 11,
-          "markdownDescription": "Show a still snow scene instead of animation when `#workbench.reduceMotion#` is on (or set to auto and your OS asks for reduced motion)."
+          "markdownDescription": "Show a still scene (snow or kites) instead of animation when `#workbench.reduceMotion#` is on (or set to auto and your OS asks for reduced motion)."
         },
         "wintercode.theme": {
           "type": "string",
@@ -307,6 +343,85 @@
           "default": true,
           "order": 44,
           "description": "Show the ❄ snowfall toggle in the status bar."
+        },
+        "wintercode.experience": {
+          "type": "string",
+          "default": "snowfall",
+          "order": 50,
+          "enum": [
+            "snowfall",
+            "patangbazi",
+            "lohri"
+          ],
+          "enumItemLabels": [
+            "Midnight Snow",
+            "Patangbazi",
+            "Lohri Celebration"
+          ],
+          "enumDescriptions": [
+            "The original WinterCode snowfall under a night sky.",
+            "Colourful paper kites drifting across a clear winter sky.",
+            "Kites at golden hour, with soft embers and the odd festive spark."
+          ],
+          "markdownDescription": "Seasonal experience shown in the **Snow Globe** and the **Snow Window**. `snowfall` is the original scene; switch back to it at any time. Your color theme and snowfall settings are not changed by this setting."
+        },
+        "wintercode.kites.enabled": {
+          "type": "boolean",
+          "default": true,
+          "order": 51,
+          "markdownDescription": "Fly kites in the **Patangbazi** and **Lohri Celebration** experiences. When disabled, the animation loop stops completely."
+        },
+        "wintercode.kites.wind": {
+          "type": "string",
+          "default": "breeze",
+          "order": 52,
+          "enum": [
+            "calm",
+            "breeze",
+            "windy"
+          ],
+          "enumDescriptions": [
+            "Gentle drifting, slow kites, very little tilt.",
+            "Natural side-to-side movement at a moderate pace.",
+            "Faster, livelier kites that still stay under control."
+          ],
+          "description": "How strongly the wind carries the kites."
+        },
+        "wintercode.kites.density": {
+          "type": "string",
+          "default": "medium",
+          "order": 53,
+          "enum": [
+            "low",
+            "medium",
+            "high"
+          ],
+          "enumDescriptions": [
+            "Up to 5 kites.",
+            "Up to 9 kites.",
+            "Up to 14 kites."
+          ],
+          "description": "How many kites share the sky. These are upper limits: small scenes such as the Snow Globe show fewer so they never crowd."
+        },
+        "wintercode.kites.speed": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0.25,
+          "maximum": 2,
+          "order": 54,
+          "description": "Kite animation speed multiplier (0.25 – 2)."
+        },
+        "wintercode.kites.interactive": {
+          "type": "boolean",
+          "default": false,
+          "order": 55,
+          "markdownDescription": "Easter egg: click a kite in the **Snow Globe** or **Snow Window** for a small celebration. Only clicks inside those scenes are used; the editor is never affected."
+        },
+        "wintercode.lohri.effects": {
+          "type": "boolean",
+          "default": true,
+          "order": 56,
+          "markdownDescription": "Show rising embers and occasional spark bursts in the **Lohri Celebration** experience."
         }
       }
     },
@@ -353,6 +468,19 @@
             ]
           },
           {
+            "id": "patangbazi",
+            "title": "Fly some kites",
+            "description": "Patangbazi swaps the snow for paper kites over winter rooftops; Lohri Celebration sets them at golden hour. Browse to preview, and pick Midnight Snow to return to snowfall at any time.\n[Change Seasonal Experience](command:wintercode.changeExperience)",
+            "media": {
+              "image": "media/assets/patangbazi.png",
+              "altText": "Colourful paper kites flying over a rooftop skyline under a clear blue winter sky."
+            },
+            "completionEvents": [
+              "onCommand:wintercode.changeExperience",
+              "onSettingChanged:wintercode.experience"
+            ]
+          },
+          {
             "id": "tune",
             "title": "Tune the snowfall",
             "description": "Set intensity, flake size, speed, wind, opacity and quality, or turn individual effects on and off.\n[Open Settings](command:wintercode.openSettings)",
@@ -378,6 +506,7 @@
     "test": "npm run test:unit",
     "test:unit": "npm run compile && node --test \"out/tests/unit/**/*.test.js\"",
     "test:integration": "npm run compile && npm run bundle && node out/tests/integration/runTest.js",
+    "test:upgrade": "npm run compile && node out/tests/integration/runUpgradeTest.js",
     "package": "vsce package",
     "vscode:prepublish": "npm run bundle:prod"
   },

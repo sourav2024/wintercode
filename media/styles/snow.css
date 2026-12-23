@@ -177,6 +177,130 @@ body {
   z-index: 2;
 }
 
+/* ---- Kite scenes (Patangbazi and Lohri Celebration) ----------------------
+   Their own layers and variables, so the snow scene above is untouched. The
+   layers stay hidden unless the script sets .exp-kites on the scene. */
+
+.scene {
+  --kite-sky-top: #3f6f9f;
+  --kite-sky-mid: #709fc9;
+  --kite-sky-bottom: #c2d8e8;
+  --kite-sun: #fff0c4;
+  --kite-haze: #f3e6c8;
+  --roof-far: #5f7a98;
+  --roof-near: #2c3e55;
+  --roof-window: #ffd58a;
+}
+
+.scene.exp-lohri {
+  --kite-sky-top: #2e3460;
+  --kite-sky-mid: #b56f5b;
+  --kite-sky-bottom: #f0b46c;
+  --kite-sun: #ffdc94;
+  --kite-haze: #ffc27a;
+  --roof-far: #7c5257;
+  --roof-near: #2d1f2b;
+}
+
+.day-sky,
+.sun,
+.haze,
+.rooftops {
+  position: absolute;
+  pointer-events: none;
+}
+
+.scene:not(.exp-kites) .day-sky,
+.scene:not(.exp-kites) .sun,
+.scene:not(.exp-kites) .haze,
+.scene:not(.exp-kites) .rooftops,
+.scene.exp-kites .sky,
+.scene.exp-kites .stars,
+.scene.exp-kites .aurora,
+.scene.exp-kites .moon,
+.scene.exp-kites .mountains {
+  display: none;
+}
+
+.day-sky {
+  inset: 0;
+  background: linear-gradient(to bottom, var(--kite-sky-top) 0%, var(--kite-sky-mid) 52%, var(--kite-sky-bottom) 100%);
+}
+
+.sun {
+  top: 13%;
+  left: 12%;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--kite-sun) 0%, color-mix(in srgb, var(--kite-sun) 88%, transparent) 60%, transparent 100%);
+  box-shadow:
+    0 0 26px 10px color-mix(in srgb, var(--kite-sun) 30%, transparent),
+    0 0 90px 46px color-mix(in srgb, var(--kite-sun) 14%, transparent);
+}
+
+.surface-panel .sun {
+  width: 44px;
+  height: 44px;
+  box-shadow:
+    0 0 44px 18px color-mix(in srgb, var(--kite-sun) 28%, transparent),
+    0 0 160px 80px color-mix(in srgb, var(--kite-sun) 13%, transparent);
+}
+
+/* Lohri is set at golden hour: the sun sits low, near the rooftops. */
+.scene.exp-lohri .sun {
+  top: auto;
+  bottom: 24%;
+  left: auto;
+  right: 16%;
+}
+
+.haze {
+  inset: 45% 0 0 0;
+  background: linear-gradient(to bottom, transparent 0%, color-mix(in srgb, var(--kite-haze) 34%, transparent) 100%);
+}
+
+/* Stretched to the scene width; the height follows the width within limits
+   so the skyline keeps its proportions in both the globe and a wide window. */
+.rooftops {
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: clamp(24%, 13vw, 34%);
+}
+
+.rooftops .roof-far {
+  fill: var(--roof-far);
+  opacity: 0.82;
+}
+
+.rooftops .roof-near {
+  fill: var(--roof-near);
+}
+
+.rooftops .roof-windows {
+  display: none;
+  fill: var(--roof-window);
+  opacity: 0.85;
+}
+
+.scene.exp-lohri .rooftops .roof-windows {
+  display: inline;
+}
+
+/* The click easter egg: the canvas only takes pointer input while it is on. */
+.scene.interactive #snow {
+  pointer-events: auto;
+}
+
+#snow.over-kite {
+  cursor: pointer;
+}
+
+.scene.exp-kites::after {
+  display: none;
+}
+
 /* A soft grey veil rolls in during Snowstorm Mode. */
 .scene::after {
   content: '';
@@ -198,6 +322,10 @@ body {
 .scene.no-scenery .aurora,
 .scene.no-scenery .moon,
 .scene.no-scenery .mountains,
+.scene.no-scenery .day-sky,
+.scene.no-scenery .sun,
+.scene.no-scenery .haze,
+.scene.no-scenery .rooftops,
 .scene.no-aurora .aurora {
   display: none;
 }

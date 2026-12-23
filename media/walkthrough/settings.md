@@ -10,4 +10,6 @@
 | **Performance: Quality** | Auto, High, Balanced or Low (low-power) |
 | **Effects** | Settled snow, scenery, aurora, glow, status bar toggle |
 
+Flying kites instead? **Experience** picks Midnight Snow, Patangbazi or Lohri Celebration, and **Kites** has wind, density, speed and the click easter egg.
+
 Search for `@ext:sourav2024.wintercode` in Settings to see them all.

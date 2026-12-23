@@ -117,6 +117,97 @@ const cases: [string, () => Promise<void>][] = [
     },
   ],
   [
+    'a fresh install shows snowfall, not kites',
+    async () => {
+      assert.equal(config().get('experience'), 'snowfall');
+      assert.equal(config().get('kites.interactive'), false);
+    },
+  ],
+  [
+    'switching snowfall → Patangbazi → Lohri → snowfall leaves snow settings and the theme alone',
+    async () => {
+      await config().update('snowfall.intensity', 'heavy', vscode.ConfigurationTarget.Global);
+      await config().update('theme', 'arctic-aurora', vscode.ConfigurationTarget.Global);
+      await waitFor(
+        () => vscode.workspace.getConfiguration('workbench').get('colorTheme') === PALETTES['arctic-aurora'].label,
+        'arctic aurora applied',
+      );
+      for (const experience of ['patangbazi', 'lohri', 'snowfall']) {
+        await config().update('experience', experience, vscode.ConfigurationTarget.Global);
+        await waitFor(() => config().get('experience') === experience, `experience ${experience}`);
+        await wait(250);
+        assert.equal(config().get('snowfall.intensity'), 'heavy');
+        assert.equal(config().get('snowfall.enabled'), true);
+        assert.equal(config().get('theme'), 'arctic-aurora');
+        assert.equal(
+          vscode.workspace.getConfiguration('workbench').get('colorTheme'),
+          PALETTES['arctic-aurora'].label,
+          'the color theme is not touched by the experience',
+        );
+        assert.equal(snowWindowTabs().length, 1, 'the scene tab survives the switch');
+      }
+      await config().update('snowfall.intensity', undefined, vscode.ConfigurationTarget.Global);
+      await config().update('theme', 'midnight-snow', vscode.ConfigurationTarget.Global);
+    },
+  ],
+  [
+    'Toggle Kites from snowfall switches to Patangbazi, then pauses and resumes the kites',
+    async () => {
+      await vscode.commands.executeCommand(COMMANDS.toggleKites);
+      await waitFor(() => config().get('experience') === 'patangbazi', 'patangbazi selected');
+      assert.equal(config().get('kites.enabled'), true);
+      await vscode.commands.executeCommand(COMMANDS.toggleKites);
+      await waitFor(() => config().get('kites.enabled') === false, 'kites paused');
+      await vscode.commands.executeCommand(COMMANDS.toggleKites);
+      await waitFor(() => config().get('kites.enabled') === true, 'kites resumed');
+      assert.equal(config().get('snowfall.enabled'), true, 'the snowfall switch is independent');
+    },
+  ],
+  [
+    'kite settings (wind, density, speed, effects, easter egg, quality) apply without errors',
+    async () => {
+      for (const wind of ['calm', 'windy', 'breeze']) {
+        await config().update('kites.wind', wind, vscode.ConfigurationTarget.Global);
+      }
+      for (const density of ['low', 'high', 'medium']) {
+        await config().update('kites.density', density, vscode.ConfigurationTarget.Global);
+      }
+      await config().update('kites.speed', 99, vscode.ConfigurationTarget.Global);
+      await config().update('kites.interactive', true, vscode.ConfigurationTarget.Global);
+      await config().update('experience', 'lohri', vscode.ConfigurationTarget.Global);
+      await config().update('lohri.effects', false, vscode.ConfigurationTarget.Global);
+      await config().update('performance.quality', 'low', vscode.ConfigurationTarget.Global);
+      await wait(400);
+      await vscode.commands.executeCommand(COMMANDS.toggleKites);
+      await vscode.commands.executeCommand(COMMANDS.toggleKites);
+      for (const key of ['kites.speed', 'kites.interactive', 'lohri.effects', 'performance.quality']) {
+        await config().update(key, undefined, vscode.ConfigurationTarget.Global);
+      }
+    },
+  ],
+  [
+    'Snowstorm Mode never changes the experience behind the user',
+    async () => {
+      await config().update('experience', 'patangbazi', vscode.ConfigurationTarget.Global);
+      await waitFor(() => config().get('experience') === 'patangbazi', 'patangbazi');
+      void vscode.commands.executeCommand(COMMANDS.snowstorm);
+      await wait(400);
+      assert.equal(config().get('experience'), 'patangbazi');
+    },
+  ],
+  [
+    'returning to snowfall restores the original scene and its commands',
+    async () => {
+      await config().update('experience', 'snowfall', vscode.ConfigurationTarget.Global);
+      await waitFor(() => config().get('experience') === 'snowfall', 'snowfall');
+      await vscode.commands.executeCommand(COMMANDS.toggleSnowfall);
+      await waitFor(() => config().get('snowfall.enabled') === false, 'snow toggled off');
+      await vscode.commands.executeCommand(COMMANDS.toggleSnowfall);
+      await waitFor(() => config().get('snowfall.enabled') === true, 'snow toggled on');
+      await config().update('experience', undefined, vscode.ConfigurationTarget.Global);
+    },
+  ],
+  [
     'closing the Snow Window disposes it cleanly',
     async () => {
       await vscode.window.tabGroups.close(snowWindowTabs());

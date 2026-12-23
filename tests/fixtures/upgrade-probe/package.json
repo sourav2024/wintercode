@@ -1,0 +1,11 @@
+{
+  "name": "wintercode-upgrade-probe",
+  "displayName": "WinterCode upgrade probe (test only)",
+  "description": "An empty extension that lets the upgrade test run inside VS Code next to an installed WinterCode.",
+  "version": "0.0.0",
+  "publisher": "wintercode-tests",
+  "private": true,
+  "engines": {
+    "vscode": "^1.90.0"
+  }
+}

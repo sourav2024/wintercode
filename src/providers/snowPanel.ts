@@ -1,9 +1,11 @@
 import * as vscode from 'vscode';
 import { SNOW_WINDOW_VIEW_TYPE } from '../commands/ids';
+import { isKiteExperience } from '../configuration/schema';
 import type { SnowHub } from './snowHub';
 import { setupSceneWebview, webviewOptions } from './webviewSetup';
 
 const TITLE = 'Snow Window';
+const KITE_TITLE = 'Kite Window';
 
 /**
  * The Snow Window: a full-size scene in an editor tab. Singleton; restored
@@ -17,7 +19,10 @@ export class SnowPanelManager implements vscode.Disposable, vscode.WebviewPanelS
     private readonly extensionUri: vscode.Uri,
     private readonly hub: SnowHub,
   ) {
-    this.disposables.push(vscode.window.registerWebviewPanelSerializer(SNOW_WINDOW_VIEW_TYPE, this));
+    this.disposables.push(
+      vscode.window.registerWebviewPanelSerializer(SNOW_WINDOW_VIEW_TYPE, this),
+      hub.onDidChange(() => this.syncTitle()),
+    );
   }
 
   get isOpen(): boolean {
@@ -58,9 +63,18 @@ export class SnowPanelManager implements vscode.Disposable, vscode.WebviewPanelS
     }
   }
 
+  private syncTitle(): void {
+    if (this.panel) {
+      const title = isKiteExperience(this.hub.current.experience) ? KITE_TITLE : TITLE;
+      if (this.panel.title !== title) {
+        this.panel.title = title;
+      }
+    }
+  }
+
   private adopt(panel: vscode.WebviewPanel): void {
     this.panel = panel;
-    panel.title = TITLE;
+    this.syncTitle();
     panel.iconPath = vscode.Uri.joinPath(this.extensionUri, 'media', 'icons', 'snowflake.svg');
     setupSceneWebview(panel.webview, this.extensionUri, 'panel');
     const connection = this.hub.attach(panel.webview, 'panel', () => panel.visible);

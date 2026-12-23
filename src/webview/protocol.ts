@@ -2,7 +2,7 @@
  * Messages exchanged between the extension host and the snow webviews.
  * Pure types + guards; shared by both sides.
  */
-import type { EffectsConfig, Intensity, Quality } from '../configuration/schema';
+import type { EffectsConfig, Experience, Intensity, KiteDensity, KiteWind, Quality } from '../configuration/schema';
 
 export interface ScenePalette {
   skyTop: string;
@@ -23,7 +23,18 @@ export interface ScenePalette {
 export type ReduceMotion = 'on' | 'off' | 'auto';
 export type Surface = 'view' | 'panel';
 
-/** Everything a snow webview needs to render. Sent whole on every change. */
+/** Settings for the kite experiences. Ignored while `experience` is `snowfall`. */
+export interface KiteSceneConfig {
+  enabled: boolean;
+  wind: KiteWind;
+  density: KiteDensity;
+  speed: number;
+  interactive: boolean;
+  /** Embers and sparks in the Lohri Celebration scene. */
+  lohriEffects: boolean;
+}
+
+/** Everything a scene webview needs to render. Sent whole on every change. */
 export interface SceneConfig {
   surface: Surface;
   enabled: boolean;
@@ -38,6 +49,11 @@ export interface SceneConfig {
   reduceMotion: ReduceMotion;
   effects: Omit<EffectsConfig, 'statusBar'>;
   palette: ScenePalette;
+  /** Which scene to show. `snowfall` is the original snow scene. */
+  experience: Experience;
+  kites: KiteSceneConfig;
+  /** False while the VS Code window is in the background (kite scenes slow down). */
+  windowFocused: boolean;
 }
 
 export type ToWebviewMessage =
@@ -47,6 +63,7 @@ export type ToWebviewMessage =
 export type FromWebviewMessage =
   | { type: 'ready' }
   | { type: 'enableSnowfall' }
+  | { type: 'enableKites' }
   | { type: 'qualityDowngraded'; averageFrameMs: number };
 
 export function isFromWebviewMessage(value: unknown): value is FromWebviewMessage {
@@ -54,7 +71,7 @@ export function isFromWebviewMessage(value: unknown): value is FromWebviewMessag
     return false;
   }
   const type = (value as { type?: unknown }).type;
-  if (type === 'ready' || type === 'enableSnowfall') {
+  if (type === 'ready' || type === 'enableSnowfall' || type === 'enableKites') {
     return true;
   }
   return type === 'qualityDowngraded' && typeof (value as { averageFrameMs?: unknown }).averageFrameMs === 'number';
