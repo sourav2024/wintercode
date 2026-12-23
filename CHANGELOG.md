@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1
+
+- Fixed the rooftop skyline in Patangbazi and Lohri Celebration stretching too tall in narrow, portrait-shaped views.
+
 ## 1.1.0
 
 Patangbazi Edition 🪁. Everything here is opt-in: after updating, your snowfall, color theme and settings are exactly as they were.

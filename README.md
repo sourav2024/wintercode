@@ -157,7 +157,7 @@ Each webview runs under a strict Content Security Policy: no remote content, no 
 **From a VSIX file:**
 
 ```bash
-code --install-extension wintercode-1.1.0.vsix
+code --install-extension wintercode-1.1.1.vsix
 ```
 
 or use **Extensions view → ⋯ → Install from VSIX…**
